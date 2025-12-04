@@ -99,6 +99,20 @@ Tanpa frontend, bisa login langsung via URL:
 Contoh:
 /dev-login/guru
 
+=================================================
+
+=>Akun Login untuk siswa
+    siswa@absensi.test
+    password
+
+=>Akun Login untuk Guru
+    guru@absensi.test
+    password
+
+=>Akun login untuk admin
+    admin@absensi.test
+    admin123
+
 ==================================================
 
 API ENDPOINT

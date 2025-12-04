@@ -13,6 +13,9 @@ use App\Http\Controllers\SubmissionController; // Panggil Submission Controller
 // PERBAIKAN: Import Controller baru untuk dashboard (Sudah benar)
 use App\Http\Controllers\DashboardGuruController; 
 
+use App\Http\Controllers\DashboardAdminController;
+use App\Http\Controllers\SiswaController;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes - E-Learning Tadulako
@@ -256,14 +259,24 @@ Route::post('/login/admin', function (Request $request) {
 
 
 // D-1. AREA PROTEKSI ADMINISTRATOR
-Route::middleware(['auth', 'role:admin'])->group(function () {
-    // DASHBOARD ADMIN
-    Route::get('/dashboard-admin', function () {
-        $user = Auth::user();
-        return view('dashboard-admin', compact('user'));
-    })->name('dashboard.admin');
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     
-    // ... Rute manajemen Admin lainnya akan ditambahkan di sini
+    // Dashboard Utama
+    Route::get('/dashboard', [DashboardAdminController::class, 'index'])->name('dashboard.admin');
+
+    // Menu Sidebar Lainnya (Fitur Baru)
+    Route::get('/siswa', [DashboardAdminController::class, 'kelolaSiswa'])->name('admin.siswa');
+    Route::get('/guru', [DashboardAdminController::class, 'kelolaGuru'])->name('admin.guru');
+    Route::get('/laporan', [DashboardAdminController::class, 'laporanKehadiran'])->name('admin.laporan');
+    
+    // Placeholder untuk Data Kelas & Scan (Nanti bisa dikembangkan)
+    Route::get('/kelas', function() { return "Halaman Data Kelas (Under Construction)"; })->name('admin.kelas');
+    Route::get('/scan', function() { return "Halaman Scan Manual (Under Construction)"; })->name('admin.scan');
+
+    Route::get('/kelola-siswa', [SiswaController::class, 'index'])->name('siswa.index');
+    Route::get('/', function () {
+    return redirect()->route('dashboard'); // Redirect halaman awal ke dashboard
+});
 });
 
 

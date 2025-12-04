@@ -1,125 +1,229 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <title>Dashboard Guru | E-Learning</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Monitoring Presensi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
     <style>
-        /* ... (Semua style sebelumnya) ... */
-        /* Pastikan style ini ada di file Anda */
-        .crud-button { text-decoration: none; color: white; background: var(--primary); padding: 5px 15px; border-radius: 5px; font-size: 0.9rem; transition: 0.2s; cursor: pointer; }
-        .crud-button:hover { background: var(--primary-dark); }
-        /* ... (lanjutan style) ... */
+        body { background-color: #f8f9fa; }
+        .sidebar {
+            min-height: 100vh;
+            background-color: #343a40; /* Warna sidebar gelap */
+            color: white;
+            transition: all 0.3s;
+        }
+        .sidebar a {
+            color: #adb5bd;
+            text-decoration: none;
+            padding: 12px 20px;
+            display: block;
+            border-left: 3px solid transparent;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background-color: #495057;
+            color: white;
+            border-left-color: #28a745; /* Aksen hijau saat aktif */
+        }
+        .card-stat { 
+            border: none; 
+            border-radius: 10px; 
+            color: white; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        /* Responsif untuk layar kecil */
+        @media (max-width: 768px) {
+            .sidebar { display: none; } 
+        }
     </style>
 </head>
 <body>
 
-    <nav class="sidebar">...</nav>
-    <main class="main-content">
-        <header class="header">...</header>
-
-        @if (session('success'))
-            <div class="alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
-        @if (session('error'))
-            <div class="alert-error">
-                {{ session('error') }}
-            </div>
-        @endif
-
-        <div class="stats-row">
-            </div>
-
-        <div class="dashboard-grid">
+<div class="d-flex">
+    <div class="sidebar p-3" style="width: 280px; flex-shrink: 0;">
+        <h4 class="text-white mb-4 text-center py-2 border-bottom border-secondary">
+            <i class="fas fa-school"></i> Admin Panel
+        </h4>
+        
+        <ul class="list-unstyled">
+            <small class="text-uppercase text-muted ms-3" style="font-size: 0.75rem;">Utama</small>
+            <li><a href="#" class="active"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
             
-            <div class="left-column">
-                
-                <div class="card">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                        <h3 style="color: var(--dark); margin: 0;">Tugas yang Perlu Dinilai</h3>
-                        {{-- TOMBOL TAMBAH TUGAS BARU (MEMANGGIL MODAL) --}}
-                        <button onclick="openModal('createTaskModal')" class="crud-button" style="border: none;">
-                            <i class="fa-solid fa-plus"></i> Tambah Tugas
-                        </button>
-                    </div>
-                    
-                    {{-- Tugas Baru (Simulasi Hasil Input) --}}
-                    <div class="task-item">
-                        <span>Proyek Akhir Fisika (Kelas X C)</span>
-                        <small style="color: var(--info);">Deadline: 3 Hari Lagi</small>
-                    </div>
-                    
-                    <div class="task-item">
-                        <span>Laporan Biologi (Kelas X A)</span>
-                        <a href="#" class="btn-qr" style="width: auto; padding: 5px 10px; font-size: 0.9rem; margin: 0; background: #e0e7ff; color: var(--info);">Nilai (12)</a>
-                    </div>
-                    <div class="task-item">
-                        <span>Quiz Sejarah (Kelas X B)</span>
-                        <a href="#" class="btn-qr" style="width: auto; padding: 5px 10px; font-size: 0.9rem; margin: 0; background: #e0e7ff; color: var(--info);">Nilai (9)</a>
-                    </div>
-                    <div class="task-item" style="border-bottom: none;">
-                        <span>Tugas Bahasa Inggris (Kelas X A)</span>
-                        <small style="color: var(--danger);">Deadline: Hari Ini</small>
-                    </div>
-                </div>
-                
-                <div class="card">
-                    </div>
-            </div>
-
-            <div class="right-column">...</div>
-        </div>
-
-    </main>
-
-    <div id="createTaskModal" class="modal" onclick="closeModal('createTaskModal', event)">
-        <div class="modal-content">
-            <span class="close-btn" onclick="closeModal('createTaskModal', event)">&times;</span>
-            <h3 style="margin-bottom: 20px; color: var(--dark);">Tambahkan Tugas Baru</h3>
+            <small class="text-uppercase text-muted ms-3 mt-3 d-block" style="font-size: 0.75rem;">Master Data</small>
+            <li>
+                <a href="{{ route('siswa.index') }}" class="{{ request()->routeIs('siswa.*') ? 'active' : '' }}">
+                    <i class="fas fa-users me-2"></i> Kelola Siswa
+                </a>
+            </li>
+            <li><a href="#"><i class="fas fa-chalkboard-teacher me-2"></i> Kelola Guru</a></li>
+            <li><a href="#"><i class="fas fa-building me-2"></i> Data Kelas</a></li>
             
-            <form action="{{ route('tugas.store') }}" method="POST">
-                @csrf
-                
-                <div class="form-group">
-                    <label for="task_title">Judul Tugas</label>
-                    <input type="text" id="task_title" name="judul" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="task_mapel">Mata Pelajaran</label>
-                    <select id="task_mapel" name="mapel" required>
-                        <option value="">Pilih Mata Pelajaran</option>
-                        <option value="Matematika">Matematika</option>
-                        <option value="Biologi">Biologi</option>
-                        <option value="Sejarah">Sejarah</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="task_deadline">Deadline</label>
-                    <input type="date" id="task_deadline" name="deadline" required>
-                </div>
-                
-                <button type="submit" class="btn-qr" style="background: var(--primary); color: white; margin-top: 10px;">
-                    <i class="fa-solid fa-save"></i> Simpan Tugas
-                </button>
-            </form>
-        </div>
+            <small class="text-uppercase text-muted ms-3 mt-3 d-block" style="font-size: 0.75rem;">Monitoring</small>
+            <li><a href="#"><i class="fas fa-qrcode me-2"></i> Scan Presensi</a></li>
+            <li><a href="#"><i class="fas fa-file-alt me-2"></i> Laporan Kehadiran</a></li>
+            
+            <hr class="border-secondary mt-4">
+            <li><a href="#" class="text-danger"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
+        </ul>
     </div>
 
-    <script>
-        function openModal(modalId) {
-            document.getElementById(modalId).style.display = 'flex';
-        }
+    <div class="flex-grow-1 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold text-dark">Dashboard Monitoring</h2>
+                <p class="text-muted mb-0">Selamat datang, Admin!</p>
+            </div>
+            <div class="bg-white px-3 py-2 rounded shadow-sm text-primary fw-bold">
+                <i class="far fa-clock me-2"></i> <span id="realtime-clock">Loading...</span>
+            </div>
+        </div>
 
-        function closeModal(modalId, event) {
-            const modal = document.getElementById(modalId);
-            // Tutup hanya jika tombol close diklik atau klik di luar modal (bukan di dalam modal-content)
-            if (event.target === modal || event.target.className === 'close-btn') {
-                 modal.style.display = 'none';
-            }
-        }
-    </script>
-</main>
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card card-stat bg-primary p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 text-white-50">Total Siswa</p>
+                            <h3 class="fw-bold mb-0">1,250</h3>
+                        </div>
+                        <i class="fas fa-user-graduate fa-3x opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-stat bg-info p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 text-white-50">Total Guru</p>
+                            <h3 class="fw-bold mb-0">85</h3>
+                        </div>
+                        <i class="fas fa-chalkboard-teacher fa-3x opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-stat bg-success p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 text-white-50">Hadir Hari Ini</p>
+                            <h3 class="fw-bold mb-0">1,100</h3>
+                            <small class="text-white-50" style="font-size: 12px;">88% Kehadiran</small>
+                        </div>
+                        <i class="fas fa-check-circle fa-3x opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-stat bg-warning p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="text-dark">
+                            <p class="mb-1 text-dark-50">Terlambat</p>
+                            <h3 class="fw-bold mb-0">15</h3>
+                            <small class="text-dark-50" style="font-size: 12px;">Perlu Konfirmasi</small>
+                        </div>
+                        <i class="fas fa-exclamation-triangle fa-3x opacity-25 text-dark"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-dark fw-bold"><i class="fas fa-history me-2 text-primary"></i> Aktivitas Scan Terbaru</h5>
+                <button class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                    <i class="fas fa-sync-alt me-1"></i> Refresh
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Waktu</th>
+                                <th>Nama Lengkap</th>
+                                <th>Status</th>
+                                <th>Kelas/Jabatan</th>
+                                <th>Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="ps-4 fw-bold text-dark">07:15:22</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light rounded-circle d-flex justify-content-center align-items-center me-2" style="width: 35px; height: 35px;">
+                                            <i class="fas fa-user text-secondary"></i>
+                                        </div>
+                                        <div>
+                                            <strong>Ahmad Fulan</strong>
+                                            <div class="small text-muted">NIS: 123456</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-success rounded-pill px-3">Tepat Waktu</span></td>
+                                <td>XII IPA 1</td>
+                                <td class="text-muted"><i class="fas fa-qrcode text-success me-1"></i> QR Scan</td>
+                            </tr>
+                            
+                            <tr>
+                                <td class="ps-4 fw-bold text-dark">07:16:05</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light rounded-circle d-flex justify-content-center align-items-center me-2" style="width: 35px; height: 35px;">
+                                            <i class="fas fa-user text-secondary"></i>
+                                        </div>
+                                        <div>
+                                            <strong>Budi Santoso</strong>
+                                            <div class="small text-muted">NIS: 123457</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-warning text-dark rounded-pill px-3">Terlambat</span></td>
+                                <td>XI IPS 2</td>
+                                <td class="text-muted"><i class="fas fa-qrcode text-success me-1"></i> QR Scan</td>
+                            </tr>
+
+                             <tr>
+                                <td class="ps-4 fw-bold text-dark">07:20:00</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light rounded-circle d-flex justify-content-center align-items-center me-2" style="width: 35px; height: 35px;">
+                                            <i class="fas fa-chalkboard-teacher text-info"></i>
+                                        </div>
+                                        <div>
+                                            <strong>Ibu Siti Aminah</strong>
+                                            <div class="small text-muted">Guru Fisika</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-primary rounded-pill px-3">Hadir (Guru)</span></td>
+                                <td>Staff Pengajar</td>
+                                <td class="text-muted"><i class="fas fa-qrcode text-success me-1"></i> QR Scan</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-white text-center py-3">
+                <a href="#" class="text-decoration-none fw-bold">Lihat Semua Laporan &rarr;</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function updateClock() {
+        const now = new Date();
+        const options = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+        document.getElementById('realtime-clock').innerText = now.toLocaleTimeString('id-ID', options) + " WITA";
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
